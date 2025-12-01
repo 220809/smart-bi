@@ -9,5 +9,5 @@ import com.dingzk.smartbi.model.entity.User;
  * @author dingzk
  */
 public interface UserService extends IService<User> {
-
+    long userRegister(String userAccount, String password, String checkedPassword);
 }
