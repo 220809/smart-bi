@@ -93,4 +93,48 @@ class UserServiceTest {
         long userId = userService.userRegister("test2", TEST_PASSWORD, TEST_PASSWORD);
         Assertions.assertTrue(userId > 0);
     }
+
+    @Test
+    void test_userLoginFailed_whenParamsAnyBlank() {
+        final String errorMessage = "账号或密码不能为空";
+
+        BusinessException exception1 = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin("", "", null));
+        Assertions.assertEquals(errorMessage, exception1.getMessage());
+
+        BusinessException exception2 = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin(TEST_USER_ACCOUNT, "", null));
+        Assertions.assertEquals(errorMessage, exception2.getMessage());
+
+        BusinessException exception3 = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin("", TEST_PASSWORD, null));
+        Assertions.assertEquals(errorMessage, exception3.getMessage());
+    }
+
+    @Test
+    void test_userLoginFailed_whenUserAccountIllegal() {
+        BusinessException exception = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin("123", TEST_PASSWORD, null));
+        Assertions.assertEquals("账号长度不合法", exception.getMessage());
+    }
+
+    @Test
+    void test_userLoginFailed_whenPasswordIllegal() {
+        BusinessException exception = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin(TEST_USER_ACCOUNT, "123", null));
+        Assertions.assertEquals("密码长度不合法", exception.getMessage());
+    }
+
+    @Test
+    void test_userLoginFailed_whenPasswordWrong() {
+        BusinessException exception = Assertions.assertThrows(BusinessException.class, () ->
+                userService.userLogin(TEST_USER_ACCOUNT, TEST_PASSWORD, null));
+        Assertions.assertEquals("账号或密码错误", exception.getMessage());
+    }
+
+    @Test
+    void test_userLoginSuccess() {
+        User user = userService.userLogin("test3", TEST_PASSWORD, null);
+        Assertions.assertNotNull(user);
+    }
 }

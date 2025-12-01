@@ -2,12 +2,14 @@ package com.dingzk.smartbi.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.dingzk.smartbi.common.ErrorCode;
+import com.dingzk.smartbi.constant.UserConstant;
 import com.dingzk.smartbi.exception.BusinessException;
 import com.dingzk.smartbi.service.UserService;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.dingzk.smartbi.model.entity.User;
 import com.dingzk.smartbi.mapper.UserMapper;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -58,6 +60,38 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
                 .password(encryptPassword).build();
         this.save(user);
         return user.getId();
+    }
+
+    @Override
+    public User userLogin(String userAccount, String password, HttpServletRequest request) {
+        // 1. 参数校验
+        // 账号或密码不能为空
+        if (StrUtil.hasBlank(userAccount, password)) {
+            throw new BusinessException(ErrorCode.BAD_PARAM_ERROR, "账号或密码不能为空");
+        }
+        // 账号长度合法
+        if (userAccount.length() < 4 || userAccount.length() > 11) {
+            throw new BusinessException(ErrorCode.BAD_PARAM_ERROR, "账号长度不合法");
+        }
+        // 密码长度合法
+        if (password.length() < 8 || password.length() > 16) {
+            throw new BusinessException(ErrorCode.BAD_PARAM_ERROR, "密码长度不合法");
+        }
+
+        // 2. 查询数据库尝试登录
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("user_account", userAccount);
+        queryWrapper.eq("password", encryptPassword(password));
+        User user = this.getOne(queryWrapper);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.BAD_PARAM_ERROR, "账号或密码错误");
+        }
+
+        // 3. 记录登录态
+        if (request != null) {
+            request.getSession().setAttribute(UserConstant.USER_LOGIN_STATE_KEY, user.getId());
+        }
+        return user;
     }
 
     private String encryptPassword(String password) {
