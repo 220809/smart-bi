@@ -1,6 +1,7 @@
 package com.dingzk.smartbi.controller;
 
 import com.dingzk.smartbi.common.BaseResponse;
+import com.dingzk.smartbi.common.ErrorCode;
 import com.dingzk.smartbi.exception.BusinessException;
 import com.dingzk.smartbi.model.dto.user.UserLoginRequest;
 import com.dingzk.smartbi.model.dto.user.UserRegisterRequest;
@@ -12,11 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import com.dingzk.smartbi.common.ErrorCode;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/user")
@@ -49,5 +46,19 @@ public class UserController {
         String password = userLoginRequest.getPassword();
         User loginUser = userService.userLogin(userAccount, password, request);
         return RespUtils.success(LoginUserVo.fromUser(loginUser));
+    }
+
+    @GetMapping("/current")
+    @Operation(summary = "当前登录用户")
+    BaseResponse<LoginUserVo> getCurrentUser(HttpServletRequest request) {
+        User loginUser = userService.getLoginUser(request);
+        return RespUtils.success(LoginUserVo.fromUser(loginUser));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "用户登出")
+    BaseResponse<Void> userLogout(HttpServletRequest request) {
+        userService.userLogout(request);
+        return RespUtils.success(null);
     }
 }

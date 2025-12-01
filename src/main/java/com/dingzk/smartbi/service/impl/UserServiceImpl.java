@@ -4,12 +4,13 @@ import cn.hutool.core.util.StrUtil;
 import com.dingzk.smartbi.common.ErrorCode;
 import com.dingzk.smartbi.constant.UserConstant;
 import com.dingzk.smartbi.exception.BusinessException;
+import com.dingzk.smartbi.mapper.UserMapper;
+import com.dingzk.smartbi.model.entity.User;
 import com.dingzk.smartbi.service.UserService;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
-import com.dingzk.smartbi.model.entity.User;
-import com.dingzk.smartbi.mapper.UserMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -97,5 +98,35 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
     private String encryptPassword(String password) {
         final String salt = "dingzi";
         return DigestUtils.md5DigestAsHex((salt + password).getBytes());
+    }
+
+    @Override
+    public User getLoginUser(HttpServletRequest request) {
+        // 1. 获取 session
+        HttpSession session = request.getSession();
+        // 2. 获取 session 中的用户
+        Object userObj = session.getAttribute(UserConstant.USER_LOGIN_STATE_KEY);
+        if (userObj == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
+        }
+        Long userId = (Long) userObj;
+        // 3. 查询数据库
+        User loginUser = this.getById(userId);
+        if (loginUser == null) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR);
+        }
+        return loginUser;
+    }
+
+    @Override
+    public void userLogout(HttpServletRequest request) {
+        // 1. 获取 session
+        HttpSession session = request.getSession();
+        // 2. 获取 session 中的用户
+        Object userObj = session.getAttribute(UserConstant.USER_LOGIN_STATE_KEY);
+        if (userObj == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
+        }
+        session.removeAttribute(UserConstant.USER_LOGIN_STATE_KEY);
     }
 }
